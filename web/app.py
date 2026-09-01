@@ -1,9 +1,11 @@
 from flask import Flask, request, render_template, send_file, redirect, session, url_for, flash
+from flask_wtf import CSRFProtect
 from pymongo import MongoClient
 import pandas as pd
 import qrcode
 import os
 import zipfile
+from dotenv import load_dotenv
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
@@ -12,12 +14,15 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 CSV_PATH = os.path.join(DATA_DIR, "vehicle_data.csv")
 
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+
 app = Flask(
     __name__,
     static_folder=os.path.join(BASE_DIR, "static"),
     template_folder=os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates"),
 )
 app.secret_key = os.environ.get("SECRET_KEY", "change-me-in-production")
+csrf = CSRFProtect(app)
 
 MONGO_URI = os.environ.get("MONGO_URI", "mongodb://localhost:27017/")
 client = MongoClient(MONGO_URI)
@@ -46,14 +51,17 @@ def admin_required(f):
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form["username"]
-        password = request.form["password"]
-        admin = admin_credentials.find_one({"username": username})
-        if admin and check_password_hash(admin["password"], password):
-            session["admin_logged_in"] = True
-            return redirect(url_for("dashboard"))
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        if not username or not password:
+            flash("Username and password are required", "error")
         else:
-            flash("Invalid username or password", "error")
+            admin = admin_credentials.find_one({"username": username})
+            if admin and check_password_hash(admin["password"], password):
+                session["admin_logged_in"] = True
+                return redirect(url_for("dashboard"))
+            else:
+                flash("Invalid username or password", "error")
     return render_template("login.html")
 
 
@@ -190,6 +198,9 @@ def upload():
             except Exception as e:
                 flash(f"Error processing file: {e}")
                 return redirect(request.url)
+        else:
+            flash("Invalid file type. Only CSV files are allowed.")
+            return redirect(request.url)
     return render_template("upload.html")
 
 

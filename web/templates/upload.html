@@ -106,6 +106,7 @@
         {% endwith %}
 
         <form action="/upload" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="file" name="file" accept=".csv" required>
             <button type="submit">Upload and Generate QR Codes</button>
         </form>

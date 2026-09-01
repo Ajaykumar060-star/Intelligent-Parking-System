@@ -78,10 +78,22 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            margin: 20px 0;
             background: rgba(255, 255, 255, 0.9);
             border-radius: 6px;
             overflow: hidden;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 6px;
+        }
+
+        .table-wrap table {
+            margin: 0;
+            min-width: 820px;
         }
 
         th, td {
@@ -129,6 +141,35 @@
             background: rgba(255,255,255,0.9);
             border-radius: 6px;
         }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            h1 {
+                display: block;
+                font-size: 1.2rem;
+                padding: 8px 12px;
+            }
+            .search-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-container input[type="text"] {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 8px;
+                box-sizing: border-box;
+            }
+            .search-container form {
+                width: 100%;
+            }
+            .nav-links a {
+                display: inline-block;
+                margin: 4px 3px;
+                padding: 8px 12px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -146,6 +187,7 @@
             <button type="submit">Search</button>
         </form>
     </div>
+    <div class="table-wrap">
     <table>
         <thead>
             <tr>
@@ -166,15 +208,15 @@
             {% if vehicles %}
             {% for vehicle in vehicles %}
             <tr>
-                <td>{{ vehicle['Vehicle_Number'] }}</td>
-                <td>{{ vehicle['Student_Name'] }}</td>
-                <td>{{ vehicle['Roll_No'] }}</td>
-                <td>{{ vehicle['Owner_Name'] }}</td>
-                <td>{{ vehicle['Batch'] }}</td>
-                <td>{{ vehicle['Department'] }}</td>
-                <td>{{ vehicle['Licence_Verified'] }}</td>
-                <td>{{ vehicle['RC_Verified'] }}</td>
-                <td>{{ vehicle['Insurance_Verified'] }}</td>
+                <td>{{ vehicle.get('Vehicle_Number', '') }}</td>
+                <td>{{ vehicle.get('Student_Name', '') }}</td>
+                <td>{{ vehicle.get('Roll_No', '') }}</td>
+                <td>{{ vehicle.get('Owner_Name', '') }}</td>
+                <td>{{ vehicle.get('Batch', '') }}</td>
+                <td>{{ vehicle.get('Department', '') }}</td>
+                <td>{{ vehicle.get('Licence_Verified', '') }}</td>
+                <td>{{ vehicle.get('RC_Verified', '') }}</td>
+                <td>{{ vehicle.get('Insurance_Verified', '') }}</td>
                 <td>
                     {% if vehicle.get('Document_Link') %}
                     <a href="{{ vehicle['Document_Link'] }}" target="_blank">View</a>
@@ -183,7 +225,7 @@
                     {% endif %}
                 </td>
                 <td>
-                    <a href="/generate_qr/{{ vehicle['Vehicle_Number'] }}" class="qr-btn" target="_blank">Download QR</a>
+                    <a href="/generate_qr/{{ vehicle.get('Vehicle_Number', '') }}" class="qr-btn" target="_blank">Download QR</a>
                 </td>
             </tr>
             {% endfor %}
@@ -194,5 +236,6 @@
             {% endif %}
         </tbody>
     </table>
+    </div>
 </body>
 </html>

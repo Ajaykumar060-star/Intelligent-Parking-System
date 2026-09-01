@@ -58,6 +58,16 @@
             margin-bottom: 20px;
             color: #333;
         }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+                box-sizing: border-box;
+            }
+            form {
+                padding: 16px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -66,8 +76,9 @@
         </div>
         <h1>KPRCAS Vahan Portal</h1>
         <h2>Admin Login</h2>
-        <input type="text" name="username" placeholder="Username" required>
-        <input type="password" name="password" placeholder="Password" required>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="username" placeholder="Username" required autocomplete="username">
+        <input type="password" name="password" placeholder="Password" required autocomplete="current-password">
         <button type="submit">Login</button>
         {% with messages = get_flashed_messages() %}
             {% if messages %}

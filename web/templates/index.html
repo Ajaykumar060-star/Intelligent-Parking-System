@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle QR Codes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7fc;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+            background: url('{{ url_for("static", filename="images/kprcas-2048x912.jpg") }}') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4A90E2;
+            background: rgba(255, 255, 255, 0.85);
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 6px;
+        }
+
+        .header-bar {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .nav-links {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #fff;
+            background-color: #4A90E2;
+            padding: 8px 18px;
+            border-radius: 4px;
+            margin: 0 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:hover {
+            background-color: #304ceb;
+        }
+
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .search-container input[type="text"] {
+            width: 300px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+
+        .search-container button {
+            padding: 10px 20px;
+            background-color: #4A90E2;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .search-container button:hover {
+            background-color: #304ceb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #4A90E2;
+            color: #fff;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        a {
+            text-decoration: none;
+            color: #4A90E2;
+        }
+
+        a:hover {
+            color: #304ceb;
+        }
+
+        .qr-btn {
+            display: inline-block;
+            padding: 5px 12px;
+            background-color: #4A90E2;
+            color: #fff;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .qr-btn:hover {
+            background-color: #304ceb;
+            color: #fff;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <h1>KPRCAS Vehicle Details</h1>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/upload">Upload CSV</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+    <div class="search-container">
+        <form action="/search" method="get">
+            <input type="text" name="q" placeholder="Search by Vehicle Number" required>
+            <button type="submit">Search</button>
+        </form>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Vehicle Number</th>
+                <th>Student Name</th>
+                <th>Roll No</th>
+                <th>Owner Name</th>
+                <th>Batch</th>
+                <th>Department</th>
+                <th>Licence Verified</th>
+                <th>RC Verified</th>
+                <th>Insurance Verified</th>
+                <th>Documents</th>
+                <th>QR Code</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if vehicles %}
+            {% for vehicle in vehicles %}
+            <tr>
+                <td>{{ vehicle['Vehicle_Number'] }}</td>
+                <td>{{ vehicle['Student_Name'] }}</td>
+                <td>{{ vehicle['Roll_No'] }}</td>
+                <td>{{ vehicle['Owner_Name'] }}</td>
+                <td>{{ vehicle['Batch'] }}</td>
+                <td>{{ vehicle['Department'] }}</td>
+                <td>{{ vehicle['Licence_Verified'] }}</td>
+                <td>{{ vehicle['RC_Verified'] }}</td>
+                <td>{{ vehicle['Insurance_Verified'] }}</td>
+                <td>
+                    {% if vehicle.get('Document_Link') %}
+                    <a href="{{ vehicle['Document_Link'] }}" target="_blank">View</a>
+                    {% else %}
+                    N/A
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/generate_qr/{{ vehicle['Vehicle_Number'] }}" class="qr-btn" target="_blank">Download QR</a>
+                </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="11" class="no-data">No vehicle details available</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</body>
+</html>

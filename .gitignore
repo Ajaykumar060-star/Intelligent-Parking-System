@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+web/qr_codes/*.png
+web/qr_codes/*.zip
+web/qr_codes/*.csv
+web/uploads/
+qrcodes/
+*.egg-info/
+dist/
+build/
+.eggs/
+venv/
+.venv/
